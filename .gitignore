@@ -21,3 +21,7 @@ env/
 
 # UV
 .python-version
+uv.lock
+
+# Claude
+.claude/

@@ -5,6 +5,10 @@ Features: Rainbow gradients, glow effects, smooth animations, and dynamic visual
 Press SPACE to cycle through effects, 'r' for random mode
 """
 
+__version__ = "0.1.0"
+__author__ = "Lukas"
+__license__ = "MIT"
+
 import math
 import time
 import os

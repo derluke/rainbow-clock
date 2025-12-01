@@ -2,8 +2,9 @@
 
 An amazing terminal-based analog clock with dynamic visual effects, rainbow gradients, and smooth animations.
 
-![Rainbow Clock Demo](https://img.shields.io/badge/Python-3.10+-blue.svg)
-![License](https://img.shields.io/badge/license-MIT-green.svg)
+[![Python Version](https://img.shields.io/badge/Python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![PyPI](https://img.shields.io/badge/PyPI-coming%20soon-orange.svg)](https://pypi.org/project/rainbow-clock/)
 
 ## ✨ Features
 
