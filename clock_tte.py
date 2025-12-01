@@ -565,6 +565,11 @@ class TerminalClock:
             print("\n\033[92m✓ Clock stopped. Have a great day!\033[0m\n")
 
 
-if __name__ == "__main__":
+def main():
+    """Entry point for the rainbow-clock command."""
     clock = TerminalClock(radius=18)
     clock.run()
+
+
+if __name__ == "__main__":
+    main()

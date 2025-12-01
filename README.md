@@ -2,7 +2,10 @@
 
 An amazing terminal-based analog clock with dynamic visual effects, rainbow gradients, and smooth animations.
 
-## Features
+![Rainbow Clock Demo](https://img.shields.io/badge/Python-3.10+-blue.svg)
+![License](https://img.shields.io/badge/license-MIT-green.svg)
+
+## ✨ Features
 
 ✨ **Beautiful Analog Clock**
 - Perfect circular design with aspect ratio compensation
@@ -37,28 +40,40 @@ An amazing terminal-based analog clock with dynamic visual effects, rainbow grad
 - A terminal with true color (RGB) support
 - Unix-like system (Linux, macOS)
 
-## Installation & Usage
+## 🚀 Quick Start
 
-### Using Python directly:
+### Run with uvx (recommended):
+No installation needed! Run directly:
 ```bash
-python3 analog_clock.py
+uvx rainbow-clock
 ```
 
-### Or the effects version:
+### Install with uv:
 ```bash
+uv tool install rainbow-clock
+rainbow-clock
+```
+
+### Install with pip:
+```bash
+pip install rainbow-clock
+rainbow-clock
+```
+
+### Run from source:
+```bash
+git clone https://github.com/derluke/rainbow-clock.git
+cd rainbow-clock
 python3 clock_tte.py
 ```
 
-### Using uv:
-```bash
-uv run clock_tte.py
-```
+## 📦 Project Structure
 
-## Files
-
-- `analog_clock.py` - Basic clock with rainbow effects
-- `clock_tte.py` - Enhanced version with particle effects
-- `pyproject.toml` - Project configuration for uv
+- `clock_tte.py` - Main clock application with particle effects
+- `analog_clock.py` - Basic clock version without effects
+- `pyproject.toml` - Project configuration
+- `README.md` - This file
+- `LICENSE` - MIT License
 
 ## How It Works
 
