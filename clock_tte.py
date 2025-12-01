@@ -74,6 +74,11 @@ class TerminalClock:
         self.particles = []
         self.last_particle_spawn = time.time()
 
+        # Minute change detection
+        self.last_minute = -1
+        self.minute_celebration_active = False
+        self.minute_celebration_start = 0
+
     def get_rainbow_color(self, hue):
         """Generate RGB color from hue (0-360)"""
         hue = hue % 360
@@ -116,12 +121,57 @@ class TerminalClock:
             return sys.stdin.read(1)
         return None
 
+    def trigger_minute_celebration(self):
+        """Trigger a special celebration effect when the minute changes"""
+        self.minute_celebration_active = True
+        self.minute_celebration_start = time.time()
+
+        # Create a burst of fireworks from multiple points around the clock
+        for angle in range(0, 360, 30):
+            rad = math.radians(angle)
+            cx = self.center_x + int(self.radius * self.aspect_ratio * 0.7 * math.cos(rad))
+            cy = self.center_y + int(self.radius * 0.7 * math.sin(rad))
+            color = self.get_rainbow_color(angle)
+
+            # Create burst from this point
+            for _ in range(12):
+                burst_angle = random.uniform(0, 2 * math.pi)
+                speed = random.uniform(5, 12)
+                self.particles.append(Particle(
+                    cx, cy,
+                    math.cos(burst_angle) * speed,
+                    math.sin(burst_angle) * speed,
+                    color, random.choice(['*', '✦', '✧', '◆', '●']), 1.5
+                ))
+
+        # Add some sparkles around the entire clock
+        for _ in range(30):
+            angle = random.uniform(0, 2 * math.pi)
+            dist = random.uniform(self.radius * 0.3, self.radius * 1.1) * self.aspect_ratio
+            x = self.center_x + math.cos(angle) * dist
+            y = self.center_y + math.sin(angle) * dist / self.aspect_ratio
+            color = self.get_rainbow_color(random.randint(0, 360))
+            self.particles.append(Particle(
+                x, y,
+                random.uniform(-3, 3),
+                random.uniform(-2, 2),
+                color, random.choice(['✦', '✧', '★', '*']), 2.0
+            ))
+
     def update_particles(self, dt):
         """Update particle system based on current effect"""
         effect_name = self.effects[self.current_effect_index]
 
         # Update existing particles
         self.particles = [p for p in self.particles if p.update(dt)]
+
+        # Check if celebration is over
+        if self.minute_celebration_active:
+            if time.time() - self.minute_celebration_start > 3.0:  # 3 second celebration
+                self.minute_celebration_active = False
+            else:
+                # During celebration, don't spawn regular particles
+                return
 
         # Spawn new particles based on effect
         current_time = time.time()
@@ -163,7 +213,8 @@ class TerminalClock:
                 x = random.randint(0, self.width)
                 y = random.randint(0, self.height)
                 color = (255, 255, random.randint(150, 255))
-                chars = ['·', '✦', '✧', '⭐', '*']
+                # Use only single-width characters to avoid layout issues
+                chars = ['·', '✦', '✧', '★', '*', '•']
                 self.particles.append(Particle(
                     x, y, 0, 0, color, random.choice(chars), random.uniform(0.5, 2.0)
                 ))
@@ -198,7 +249,7 @@ class TerminalClock:
                 color = (255, 255, 255)
                 self.particles.append(Particle(
                     x, 0, random.uniform(-1, 1), random.uniform(3, 6),
-                    color, random.choice(['*', '❄', '·', '•']), 5.0
+                    color, random.choice(['*', '❅', '·', '•', '❆']), 5.0
                 ))
 
     def draw_line(self, x0, y0, x1, y1):
@@ -258,6 +309,12 @@ class TerminalClock:
         minute = now.minute
         second = now.second
         millisecond = now.microsecond // 1000
+
+        # Detect minute change and trigger celebration
+        if minute != self.last_minute:
+            if self.last_minute != -1:  # Don't trigger on first render
+                self.trigger_minute_celebration()
+            self.last_minute = minute
 
         # Calculate angles (0 degrees = 12 o'clock, clockwise)
         second_angle = (second + millisecond / 1000) * 6 - 90
@@ -393,7 +450,7 @@ class TerminalClock:
         # Render to string
         output = []
 
-        # Animated title
+        # Animated title - centered
         title = "═══════════ RAINBOW ANALOG CLOCK ═══════════"
         wave_offset = (time.time() * 5) % (2 * math.pi)
         title_line = ""
@@ -402,7 +459,10 @@ class TerminalClock:
             hue = (base_hue + i * 8 + wave) % 360
             color = self.get_rainbow_color(hue)
             title_line += self.rgb_to_ansi(*color) + char
-        output.append(title_line + "\033[0m")
+
+        # Center the title based on clock width
+        title_padding = (self.width - len(title)) // 2
+        output.append(" " * title_padding + title_line + "\033[0m")
         output.append("")
 
         # Draw canvas
@@ -416,38 +476,43 @@ class TerminalClock:
                     line += " "
             output.append(line + "\033[0m\033[K")
 
-        # Digital time display
+        output.append("")
+
+        # Digital time display and effect status on same line
         time_str = now.strftime("%H:%M:%S")
         shimmer_offset = (time.time() * 10) % len(time_str)
-
-        output.append("")
         shimmer_chars = "═━═"
         shimmer_idx = int(time.time() * 10) % len(shimmer_chars)
         border_char = shimmer_chars[shimmer_idx]
 
-        output.append(f"              ╔{border_char * 15}╗")
+        # Top border
+        output.append(f"    ╔{border_char * 15}╗")
 
-        time_line = "              ║   "
+        # Time display line with effect status
+        time_line = "    ║   "
         for i, char in enumerate(time_str):
             dist_from_shimmer = abs(i - shimmer_offset)
             brightness = max(0.6, 1 - dist_from_shimmer * 0.1)
             color = self.get_gradient_color(i, len(time_str), base_hue + 180)
             r, g, b = color
             time_line += self.rgb_to_ansi(int(r * brightness), int(g * brightness), int(b * brightness)) + char
-        time_line += "\033[0m   ║"
-        output.append(time_line)
+        time_line += "\033[0m    ║"
 
-        output.append(f"              ╚{border_char * 15}╝")
-        output.append("")
-
-        # Effect status and controls
+        # Add effect info on same line
         effect_name = self.effect_names[self.current_effect_index]
         mode_text = " [RANDOM]" if self.random_mode else ""
+        celebration_text = " 🎉" if self.minute_celebration_active else ""
         status_color = self.rgb_to_ansi(*self.get_rainbow_color(base_hue))
+        time_line += f"    {status_color}▶ Effect: {effect_name}{mode_text}{celebration_text}\033[0m"
 
-        output.append(f"         {status_color}▶ Effect: {effect_name}{mode_text}\033[0m")
+        output.append(time_line + "\033[K")
+
+        # Bottom border
+        output.append(f"    ╚{border_char * 15}╝")
         output.append("")
-        output.append("\033[90m    [SPACE] Cycle Effect  [R] Random Mode  [Ctrl+C] Exit\033[0m")
+
+        # Controls
+        output.append("\033[90m    [SPACE] Cycle Effect  [R] Random Mode  [Ctrl+C] Exit\033[0m\033[K")
         output.append("\033[K")
 
         return "\n".join(output)
