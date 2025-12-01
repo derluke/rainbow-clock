@@ -64,12 +64,13 @@ rainbow-clock
 ```bash
 git clone https://github.com/derluke/rainbow-clock.git
 cd rainbow-clock
-python3 clock_tte.py
+python3 -m rainbow_clock
 ```
 
 ## 📦 Project Structure
 
-- `clock_tte.py` - Main clock application with particle effects
+- `rainbow_clock/` - Main package directory
+  - `__init__.py` - Clock application with particle effects
 - `analog_clock.py` - Basic clock version without effects
 - `pyproject.toml` - Project configuration
 - `README.md` - This file

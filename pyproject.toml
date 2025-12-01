@@ -29,7 +29,7 @@ Repository = "https://github.com/derluke/rainbow-clock"
 Issues = "https://github.com/derluke/rainbow-clock/issues"
 
 [project.scripts]
-rainbow-clock = "clock_tte:main"
+rainbow-clock = "rainbow_clock:main"
 
 [build-system]
 requires = ["hatchling"]
